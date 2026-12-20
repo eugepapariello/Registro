@@ -210,7 +210,6 @@ input[type=range]::-webkit-slider-thumb{border-radius:3px;background:#fff8ee;bor
 input[type=range]::-moz-range-thumb{border-radius:3px;background:#fff8ee;border:4px solid var(--edge)}
 .spr{image-rendering:pixelated;display:block}
 .slhead .em .spr{width:96px;height:96px}
-.slhead .em{font-size:0}
 .mood-today .spr{width:72px;height:72px}
 .simba{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
 .simba .spr{width:60px;height:60px;flex:none;background:var(--pri-soft);border:3px solid var(--edge);border-radius:6px}
@@ -355,14 +354,16 @@ const MODS={
     {k:'proxima',type:'text',label:'La próxima vez',sug:['tomarme un minuto antes de responder','decir "lo pienso y te aviso"','decir que no con amabilidad','decir lo que siento','nada, estuvo bien así']}]}
  ]},
  animo:{title:'Ánimo de hoy',icon:'🌙',color:'#c9b6ff',steps:[
-  {t:'¿Cómo estuvo tu día?',h:'Del 1 (muy mal) al 10 (muy bien).',f:[
+  {t:'¿Cómo estuvo tu día?',h:'Ánimo del 1 (muy mal) al 10 (muy bien), y cuánta ansiedad sentiste.',f:[
     {k:'fecha',type:'date'},
-    {k:'animo',type:'slider',scale:'mood',min:1,max:10,label:'Ánimo',lo:'1 · muy mal',hi:'10 · muy bien'}]},
+    {k:'animo',type:'slider',scale:'mood',min:1,max:10,label:'Ánimo',lo:'1 · muy mal',hi:'10 · muy bien'},
+    {k:'ansiedad',type:'slider',scale:'int',min:0,max:10,label:'Ansiedad del día',lo:'0 · nada',hi:'10 · muchísima'}]},
   {t:'¿Qué emociones tuviste hoy?',h:'Elegí hasta 3.',f:[
     {k:'emociones',type:'multi',ck:'emo',max:3,icons:true,label:'Emociones del día',opts:EMOS}]},
-  {t:'Tu cuerpo',h:'Para ver cómo influyen el descanso y el ciclo.',f:[
+  {t:'Tu cuerpo y tu gente',h:'Para ver cómo influyen el descanso, el ciclo y el contacto con otras personas.',f:[
     {k:'sueno',type:'num',label:'¿Cuántas horas dormiste?'},
-    {k:'periodo',type:'single',label:'¿Estás con el período?',opts:['sí','no']}]},
+    {k:'periodo',type:'single',label:'¿Estás con el período?',opts:['sí','no']},
+    {k:'social',type:'single',label:'¿Hablaste con alguien hoy?',opts:['sí, en persona','sí, por llamada o mensaje','no']}]},
   {t:'Un logro chiquito 🌱',h:'Algo que hiciste hoy, por mínimo que sea.',f:[
     {k:'logro',type:'text',label:'Logro del día',sug:['me levanté','salí a caminar','comí bien','dije lo que pensaba','pedí ayuda','descansé sin culpa','terminé una tarea','hablé con alguien']},
     {k:'nota',type:'text',label:'Nota (opcional)',ph:'Lo que quieras dejar anotado…',sug:[]}]}
@@ -557,7 +558,7 @@ function cardHTML(e){
   const d=e.data;let title,body='',chips=[];
   if(e.type==='algo'){title='⚡ Pasó algo';body=d.situacion||d.pensamientos||'';chips=(d.emociones||[]).map(x=>`${emoIcon(x.e)} ${x.e}${x.i!=null?' '+x.i:''}`)}
   else if(e.type==='calle'){title='🤐 '+cap((d.que||[]).join(' · ')||'Me callé / complací');body=[d.conquien?.length?'con '+d.conquien.join(', '):'',d.situacion].filter(Boolean).join(' — ');chips=(d.porque||[])}
-  else{title=`${d.animo!=null?MOOD_E[d.animo]:'🌙'} Ánimo ${d.animo!=null?d.animo+'/10':''}`;body=d.logro?'🌱 '+d.logro:(d.nota||'');chips=(d.emociones||[]).map(x=>emoIcon(x)+' '+x);if(d.periodo==='sí')chips.push('🩸 período');if(d.sueno!=null)chips.push('😴 '+d.sueno+' h')}
+  else{title=`${d.animo!=null?MOOD_E[d.animo]:'🌙'} Ánimo ${d.animo!=null?d.animo+'/10':''}`;body=d.logro?'🌱 '+d.logro:(d.nota||'');chips=(d.emociones||[]).map(x=>emoIcon(x)+' '+x);if(d.periodo==='sí')chips.push('🩸 período');if(d.sueno!=null)chips.push('😴 '+d.sueno+' h');if(d.ansiedad!=null)chips.push('😰 ansiedad '+d.ansiedad);if(d.social)chips.push(d.social==='no'?'🫥 sin contacto':'🫂 '+d.social.replace('sí, ',''))}
   return `<article class="entry t-${e.type}" data-open="${e.id}" tabindex="0" role="button"><div class="eh"><b>${esc(title)}</b><time>${e.type==='animo'?'':e.at.slice(11,16)}</time></div>${body?`<p>${esc(clip(body,120))}</p>`:''}${chips.length?`<div class="mini">${chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}</article>`;
 }
 
@@ -648,10 +649,13 @@ function stats(es){
 function moodSVG(from,to,M){
   const days=daysBetween(from,to),by={};M.forEach(e=>by[e.at.slice(0,10)]=e.data);
   const Wd=640,H=230,pl=34,pr=14,pt=14,pb=34,n=days.length,iw=Wd-pl-pr,ih=H-pt-pb;
-  const x=i=>pl+(n<2?iw/2:i*iw/(n-1)),y=v=>pt+(10-v)*ih/9,bw=Math.max(4,iw/Math.max(n,1));
+  const x=i=>pl+(n<2?iw/2:i*iw/(n-1)),y=v=>pt+(10-v)*ih/10,bw=Math.max(4,iw/Math.max(n,1));
   let s=`<svg class="chart" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Gráfico de ánimo diario">`;
   days.forEach((d,i)=>{if(by[d]?.periodo==='sí')s+=`<rect x="${x(i)-bw/2}" y="${pt}" width="${bw}" height="${ih}" fill="#ffc2d8" opacity=".55"/>`});
-  [1,5,10].forEach(v=>s+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".15"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v}</text>`);
+  [0,5,10].forEach(v=>s+=`<line x1="${pl}" x2="${Wd-pr}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity=".15"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${v}</text>`);
+  const ap=days.map((d,i)=>by[d]?.ansiedad!=null?[x(i),y(by[d].ansiedad)]:null).filter(Boolean);
+  if(ap.length>1)s+=`<polyline points="${ap.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#e0607e" stroke-width="2.5" stroke-dasharray="7 5" stroke-linejoin="round"/>`;
+  ap.forEach(p=>s+=`<rect x="${p[0]-4.5}" y="${p[1]-4.5}" width="9" height="9" fill="#ff9fb4" stroke="#c0405e" stroke-width="2"/>`);
   const pts=days.map((d,i)=>by[d]?.animo!=null?[x(i),y(by[d].animo),by[d].animo]:null).filter(Boolean);
   if(pts.length>1)s+=`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#8f74ee" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
   pts.forEach(p=>s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6.5" fill="${SC.mood.c(p[2])}" stroke="#6b52cf" stroke-width="2"/>`);
@@ -667,8 +671,8 @@ function drawReport(){
   const st=stats(es),mv=M.map(e=>e.data.animo).filter(v=>v!=null),avg=mv.length?(mv.reduce((a,b)=>a+b,0)/mv.length):null;
   const per=M.filter(e=>e.data.periodo==='sí').length;
   let h=`<h2>Resumen para terapia</h2><p class="mute" style="margin:4px 0 0">${fNum(from)} al ${fNum(to)}</p>
-  <div class="kpis"><div><b>${A.length}</b><span>⚡ Pasó algo</span></div><div><b>${C.length}</b><span>🤐 Me callé / complací</span></div><div><b>${avg!=null?avg.toFixed(1).replace('.',','):'–'}</b><span>🌙 Ánimo promedio</span></div><div><b>${M.length}</b><span>Días con ánimo registrado</span></div></div>`;
-  h+=`<h3>Ánimo diario</h3>`+(M.length?moodSVG(from,to,M)+(per?`<p class="mute small">Franjas rosas: días con período (${per}).</p>`:''):'<p class="mute">Sin registros de ánimo en este rango.</p>');
+  <div class="kpis"><div><b>${A.length}</b><span>⚡ Pasó algo</span></div><div><b>${C.length}</b><span>🤐 Me callé / complací</span></div><div><b>${avg!=null?avg.toFixed(1).replace('.',','):'–'}</b><span>🌙 Ánimo promedio</span></div>${(()=>{const av=M.map(e=>e.data.ansiedad).filter(v=>v!=null);const sc=M.filter(e=>e.data.social).length,sn=M.filter(e=>e.data.social&&e.data.social!=='no').length;return (av.length?`<div><b>${(av.reduce((a,b)=>a+b,0)/av.length).toFixed(1).replace('.',',')}</b><span>😰 Ansiedad promedio</span></div>`:'')+(sc?`<div><b>${sn}/${sc}</b><span>🫂 Días hablando con alguien</span></div>`:'')})()}<div><b>${M.length}</b><span>Días con ánimo registrado</span></div></div>`;
+  h+=`<h3>Ánimo diario</h3>`+(M.length?moodSVG(from,to,M)+`<p class="mute small">Línea violeta con círculos: ánimo (1–10).${M.some(e=>e.data.ansiedad!=null)?' Línea rosa punteada con cuadrados: ansiedad (0–10).':''}${per?` Franjas rosas: días con período (${per}).`:''}</p>`:'<p class="mute">Sin registros de ánimo en este rango.</p>');
   if(st.em.length)h+=`<h3>Emociones más frecuentes</h3>`+bars(st.em.slice(0,8),'#c9b6ff',(n,v)=>`${n}×${v.ni?' · prom. '+(v.sum/v.ni).toFixed(1).replace('.',','):''}`);
   h+=`<h3>Pasó algo · autorregistro</h3>`+(A.length?`<table class="stack"><thead><tr><th>Fecha y hora</th><th>Situación</th><th>Emoción(es) + intensidad</th><th>Pensamientos + grado de creencia</th></tr></thead><tbody>${A.map(e=>{const d=e.data;
     return `<tr><td>${fNumT(e.at)}</td><td>${esc(d.situacion||'')}</td><td>${esc(fmtEmo(d.emociones))}</td><td>${esc(d.pensamientos||'')}${d.creencia!=null?`<small>Creencia: ${d.creencia}/10</small>`:''}${d.despues?`<small>Después: ${esc(d.despues)}</small>`:''}${d.alternativo?`<small>Alternativo: ${esc(d.alternativo)}</small>`:''}</td></tr>`}).join('')}</tbody></table>`:'<p class="mute">Sin registros en este rango.</p>');
@@ -678,7 +682,7 @@ function drawReport(){
     h+=`<div style="margin-top:12px">${C.map(e=>{const d=e.data,L=(l,v)=>v?`<p><b>${l}:</b> ${esc(v)}</p>`:'';
       return `<div class="item"><p><b>${fNumT(e.at)}</b> · ${esc(cap((d.que||[]).join(', ')))}${d.conquien?.length?' · con '+esc(d.conquien.join(', ')):''}</p>${L('Situación',d.situacion)}${L('Mi deseo',d.deseo)}${L('Lo que hice',d.hice)}${L('Por qué',(d.porque||[]).join(', '))}${L('Era',tipoTxt(d.tipo))}${L('Emoción antes → después',fmtEmo(d.emociones,true))}${L('La próxima vez',d.proxima)}</div>`}).join('')}</div>`;
   }else h+='<p class="mute">Sin registros en este rango.</p>';
-  if(M.length)h+=`<h3>Ánimo de cada día</h3><table class="stack"><thead><tr><th>Día</th><th>Ánimo</th><th>Emociones</th><th>Sueño</th><th>Período</th><th>Logro / nota</th></tr></thead><tbody>${M.map(e=>{const d=e.data;return `<tr><td>${cap(fD(e.at))}</td><td>${d.animo!=null?MOOD_E[d.animo]+' '+d.animo:''}</td><td>${esc((d.emociones||[]).join(', '))}</td><td>${d.sueno!=null?d.sueno+' h':''}</td><td>${d.periodo==='sí'?'🩸 sí':d.periodo||''}</td><td>${esc([d.logro,d.nota].filter(Boolean).join(' · '))}</td></tr>`}).join('')}</tbody></table>`;
+  if(M.length)h+=`<h3>Ánimo de cada día</h3><table class="stack"><thead><tr><th>Día</th><th>Ánimo</th><th>Ansiedad</th><th>Emociones</th><th>Sueño</th><th>Período</th><th>Contacto</th><th>Logro / nota</th></tr></thead><tbody>${M.map(e=>{const d=e.data;return `<tr><td>${cap(fD(e.at))}</td><td>${d.animo!=null?MOOD_E[d.animo]+' '+d.animo:''}</td><td>${d.ansiedad??''}</td><td>${esc((d.emociones||[]).join(', '))}</td><td>${d.sueno!=null?d.sueno+' h':''}</td><td>${d.periodo==='sí'?'🩸 sí':d.periodo||''}</td><td>${esc(d.social||'')}</td><td>${esc([d.logro,d.nota].filter(Boolean).join(' · '))}</td></tr>`}).join('')}</tbody></table>`;
   h+=`<p class="foot">Hecho con Mi registro · los datos se guardan solo en mi dispositivo.</p>`;
   el.innerHTML=h;
   el.querySelectorAll('table.stack').forEach(tb=>{const hs=[...tb.rows[0].cells].map(c=>c.textContent);tb.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||''))});
@@ -688,7 +692,7 @@ function reportText(){
   const mv=M.map(e=>e.data.animo).filter(v=>v!=null);const L=[];
   L.push(`RESUMEN PARA TERAPIA`,`${fNum(from)} al ${fNum(to)}`,'');
   L.push(`Pasó algo: ${A.length} · Me callé/complací: ${C.length} · Ánimo promedio: ${mv.length?(mv.reduce((a,b)=>a+b,0)/mv.length).toFixed(1):'–'}/10`,'');
-  if(M.length){L.push('— ÁNIMO DIARIO —');M.forEach(e=>{const d=e.data;L.push(`${fNum(e.at)}: ${d.animo??'–'}/10${d.emociones?.length?' · '+d.emociones.join(', '):''}${d.sueno!=null?' · sueño '+d.sueno+' h':''}${d.periodo==='sí'?' · período':''}${d.logro?' · logro: '+d.logro:''}${d.nota?' · nota: '+d.nota:''}`)});L.push('')}
+  if(M.length){L.push('— ÁNIMO DIARIO —');M.forEach(e=>{const d=e.data;L.push(`${fNum(e.at)}: ánimo ${d.animo??'–'}/10${d.ansiedad!=null?' · ansiedad '+d.ansiedad+'/10':''}${d.social?' · habló con alguien: '+d.social:''}${d.emociones?.length?' · '+d.emociones.join(', '):''}${d.sueno!=null?' · sueño '+d.sueno+' h':''}${d.periodo==='sí'?' · período':''}${d.logro?' · logro: '+d.logro:''}${d.nota?' · nota: '+d.nota:''}`)});L.push('')}
   if(st.em.length){L.push('— EMOCIONES MÁS FRECUENTES —');st.em.slice(0,8).forEach(([k,v])=>L.push(`${k}: ${v.n} veces${v.ni?` (intensidad prom. ${(v.sum/v.ni).toFixed(1)})`:''}`));L.push('')}
   L.push('— PASÓ ALGO (AUTORREGISTRO) —');
   if(!A.length)L.push('Sin registros.');
@@ -741,7 +745,7 @@ function csvFor(type){
   const es=S.entries.filter(e=>e.type===type).sort((a,b)=>a.at.localeCompare(b.at));let rows;
   if(type==='algo')rows=[['Fecha y hora','Situación','Emoción(es) e intensidad','Pensamientos','Grado de creencia (0-10)','Qué hice después','Pensamiento alternativo'],...es.map(e=>{const d=e.data;return [fNumT(e.at),d.situacion,fmtEmo(d.emociones),d.pensamientos,d.creencia,d.despues,d.alternativo]})];
   else if(type==='calle')rows=[['Fecha y hora','Qué pasó','Con quién','Situación','Mi deseo','Qué hice','Por qué','Deseo / responsabilidad / obligación','Emoción antes→después','La próxima vez'],...es.map(e=>{const d=e.data;return [fNumT(e.at),(d.que||[]).join(', '),(d.conquien||[]).join(', '),d.situacion,d.deseo,d.hice,(d.porque||[]).join(', '),tipoTxt(d.tipo),fmtEmo(d.emociones,true),d.proxima]})];
-  else rows=[['Fecha','Ánimo (1-10)','Emociones','Horas de sueño','Período','Logro','Nota'],...es.map(e=>{const d=e.data;return [fNum(e.at),d.animo,(d.emociones||[]).join(', '),d.sueno!=null?String(d.sueno).replace('.',','):'',d.periodo,d.logro,d.nota]})];
+  else rows=[['Fecha','Ánimo (1-10)','Ansiedad (0-10)','Emociones','Horas de sueño','Período','Habló con alguien','Logro','Nota'],...es.map(e=>{const d=e.data;return [fNum(e.at),d.animo,d.ansiedad,(d.emociones||[]).join(', '),d.sueno!=null?String(d.sueno).replace('.',','):'',d.periodo,d.social,d.logro,d.nota]})];
   return '\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
 }
 async function importBackup(file){
