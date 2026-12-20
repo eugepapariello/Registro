@@ -232,6 +232,9 @@ input[type=range]::-moz-range-thumb{border-radius:3px;background:#fff8ee;border:
 .simba{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
 .simba .spr{width:60px;height:60px;flex:none;background:var(--pri-soft);border:3px solid var(--edge);border-radius:6px}
 .simba p{margin:0;background:var(--card);border:3px solid var(--edge);border-radius:6px;padding:10px 12px;position:relative;font-weight:600}
+.simba{cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.simba:focus-visible{outline:3px solid var(--pri);outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){.simba p.pop{animation:pop .25s ease-out}@keyframes pop{0%{transform:scale(.94)}60%{transform:scale(1.03)}100%{transform:none}}}
 .simba p b{font-family:var(--p2);font-size:10px;color:var(--pri);display:block;margin-bottom:4px;letter-spacing:.03em}
 .lvl{display:flex;align-items:center;gap:10px;font-family:var(--p2);font-size:10px;color:var(--pri);margin:0 0 6px}
 .lvl i{flex:1;height:12px;border:2px solid var(--edge);background:var(--line);position:relative}
@@ -332,7 +335,20 @@ function spr(m='ok',label){if(sprCache[m])return sprCache[m];const g=SPR_BASE.ma
   return sprCache[m]=`<svg class="spr" viewBox="0 0 18 17" shape-rendering="crispEdges" role="img" aria-label="Simba ${m}">${r}</svg>`}
 const moodKey=v=>v==null?'dormido':v<=2?'triste':v<=4?'meh':v<=6?'ok':v<=8?'contento':'feliz';
 const PAW='<svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13h4v1h2v1h1v4h-1v1h-3v-1h-2v1H8v-1H7v-4h1v-1h2zM4 8h3v1h1v3H7v1H4v-1H3V9h1zM8 3h3v1h1v3h-1v1H8V7H7V4h1zM13 3h3v1h1v3h-1v1h-3V7h-1V4h1zM17 8h3v1h1v3h-1v1h-3v-1h-1V9h1z"/></svg>';
-const SIMBA_HI=['¿Cómo estuvo tu día? Acá estoy 🐾','Un registro chiquito ya suma.','Respirá. No hace falta escribir perfecto.','Lo que sentís importa. Anotalo si querés.','Hoy también cuenta, aunque haya sido raro.','Si fue un día difícil, tengo el botón amarillo 💛'];
+const SIMBA_HI=['¿Cómo estuvo tu día? Acá estoy 🐾','Un registro chiquito ya suma.','Respirá. No hace falta escribir perfecto.','Lo que sentís importa. Anotalo si querés.','Hoy también cuenta, aunque haya sido raro.','Si fue un día difícil, abajo de todo está el botón amarillo 💛','Tomá un poco de agua. Yo ya tomé la mía 💧','Está bien ir despacio. Los gatos lo sabemos 🐾','¿Comiste algo rico hoy?','Decir que no también es cuidarte.','Una siesta tampoco viene mal 😴','No tenés que tenerlo todo resuelto hoy.','Me alegra que estés acá 🧡','Si algo te quedó dando vueltas, anotalo para la sesión 📝','Lo que hoy salió bien también merece registro 🌱','Estirate un poquito, como yo al despertar.'];
+
+let simbaIdx=null;
+const SIMBA_FACES=['contento','feliz','ok','contento','dormido'];
+function simbaText(t,mood){
+  if(simbaIdx==null){
+    if(mood)return mood.data.animo>=7?'¡Qué lindo que hoy estuvo bien! 🧡':mood.data.animo<=4?'Gracias por contarme. Mañana es otro día 💛':'Gracias por registrar tu día 🐾';
+    return SIMBA_HI[(pd(t).getDate()+S.entries.length)%SIMBA_HI.length]}
+  return SIMBA_HI[simbaIdx]}
+function simbaNext(d){
+  const n=SIMBA_HI.length,base=simbaIdx??(pd(today()).getDate()+S.entries.length)%n;simbaIdx=(base+d+n)%n;
+  const box=document.querySelector('[data-simba]');if(!box)return;
+  box.querySelector('#simbaTxt').textContent=SIMBA_HI[simbaIdx];box.querySelector('.spr').outerHTML=spr(SIMBA_FACES[simbaIdx%SIMBA_FACES.length]);
+  const p=box.querySelector('p');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
 
 /* ---------- escalas ---------- */
 const MOOD_E=['','😭','😢','😞','🙁','😕','😐','🙂','😊','😄','🤩'];
@@ -642,8 +658,8 @@ function homeHTML(){
   if(draft&&MODS[draft.mod])out+=`<div class="banner"><p>📝 Tenés un registro de <b>${MODS[draft.mod].title}</b> sin terminar.</p><button class="btn sm pri" data-draft>Seguir</button><button class="btn sm ghost" data-nodraft>Descartar</button></div>`;
   const ra=S.settings.remindAt;if(ra&&!mood&&tstr(new Date())>=ra)out+=`<div class="banner"><p>🌙 Es tu hora de registrar el ánimo del día.</p><button class="btn sm pri" data-mod="animo">Registrar</button></div>`;
   const lb=S.settings.lastBackup;if(S.entries.length>=5&&(!lb||(pd(t)-pd(lb))/864e5>=14))out+=`<div class="banner"><p>💾 ${lb?'Hace más de 2 semanas que no hacés':'Todavía no hiciste'} un backup. Tus datos viven solo en este celu.</p><button class="btn sm" data-goto="mas">Hacer backup</button></div>`;
-  const xp=xpTotal(),lv=Math.floor(xp/10)+1,hiTxt=SIMBA_HI[(pd(t).getDate()+S.entries.length)%SIMBA_HI.length];
-  out+=`<div class="simba">${spr(mood?moodKey(mood.data.animo):h>=21?'dormido':'contento')}<p><b>SIMBA:</b>${esc(mood?(mood.data.animo>=7?'¡Qué lindo que hoy estuvo bien! 🧡':mood.data.animo<=4?'Gracias por contarme. Mañana es otro día 💛':'Gracias por registrar tu día 🐾'):hiTxt)}</p></div>`;
+  const xp=xpTotal(),lv=Math.floor(xp/10)+1,hiTxt=simbaText(t,mood);
+  out+=`<div class="simba" data-simba role="button" tabindex="0" aria-label="Tocá para otra frase de Simba">${spr(simbaIdx==null?(mood?moodKey(mood.data.animo):h>=21?'dormido':'contento'):SIMBA_FACES[simbaIdx%SIMBA_FACES.length])}<p><b>SIMBA:</b><span id="simbaTxt" aria-live="polite">${esc(hiTxt)}</span><small class="mute" style="display:block;font-size:12px;margin-top:4px">Tocá o deslizá para otra frase</small></p></div>`;
   out+=`<div class="lvl" title="Cada registro y cada objetivo cumplido suman 1 XP">NIVEL ${lv}<i style="--w:${xp%10*10}%"></i>${xp} XP</div>`;
   out+=`<div class="card">${mood?`<div class="mood-today" data-open="${mood.id}" role="button" tabindex="0"><span class="em">${spr(moodKey(mood.data.animo))}</span><div><b>Ánimo de hoy: ${mood.data.animo??'–'}/10</b><div class="mute small">Tocá para ver o editar</div></div></div>`
     :`<h3>¿Cómo viene tu día?</h3><p class="mute small" style="margin:0 0 10px">A la noche, registrá tu ánimo en 1 minuto.</p><button class="btn pri full" data-mod="animo">🌙 Registrar ánimo de hoy</button>`}</div>`;
@@ -956,7 +972,12 @@ app.addEventListener('click',async e=>{
     if(await ask('¿Borrar todos tus datos?','Se eliminan todos los registros de este dispositivo. Si no tenés backup, no se pueden recuperar.',[{label:'Cancelar',value:false,cls:'ghost'},{label:'Sí, borrar',value:true,cls:'warn'}])&&
        await ask('¿Segura/o?','Última confirmación.',[{label:'No',value:false,cls:'ghost'},{label:'Borrar todo',value:true,cls:'warn'}])){S=blankState();persist();clearDraft();render();toast('Datos borrados')}}
 });
-app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='gNew'){e.preventDefault();addGoal(e.target.value);return}
+{let sx=null,sy=null,swiped=false;
+ app.addEventListener('pointerdown',e=>{if(e.target.closest('[data-simba]')){sx=e.clientX;sy=e.clientY;swiped=false}});
+ app.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){swiped=true;simbaNext(dx<0?1:-1)}});
+ app.addEventListener('click',e=>{if(e.target.closest('[data-simba]')){if(!swiped)simbaNext(1);swiped=false}},true);}
+app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-simba]')){e.preventDefault();simbaNext(1);return}
+  if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.matches('[data-simba]')){e.preventDefault();simbaNext(e.key==='ArrowRight'?1:-1);return}if(e.key==='Enter'&&e.target.id==='gNew'){e.preventDefault();addGoal(e.target.value);return}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-goto]')){e.preventDefault();tab=e.target.dataset.goto;render();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open]')){e.preventDefault();openDetail(e.target.dataset.open)}});
 app.addEventListener('change',e=>{const t=e.target;
   if(t.id==='rFrom'||t.id==='rTo'){R={...R,[t.id==='rFrom'?'from':'to']:t.value||today(),preset:''};app.querySelectorAll('[data-preset]').forEach(b=>b.classList.remove('on'));drawReport()}
