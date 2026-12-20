@@ -212,10 +212,10 @@ input[type=range]::-moz-range-thumb{border-radius:3px;background:#fff8ee;border:
 .slhead .em .spr{width:96px;height:96px}
 .slhead .em{font-size:0}
 .mood-today .spr{width:72px;height:72px}
-.samba{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
-.samba .spr{width:60px;height:60px;flex:none;background:var(--pri-soft);border:3px solid var(--edge);border-radius:6px}
-.samba p{margin:0;background:var(--card);border:3px solid var(--edge);border-radius:6px;padding:10px 12px;position:relative;font-weight:600}
-.samba p b{font-family:var(--p2);font-size:10px;color:var(--pri);display:block;margin-bottom:4px;letter-spacing:.03em}
+.simba{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px}
+.simba .spr{width:60px;height:60px;flex:none;background:var(--pri-soft);border:3px solid var(--edge);border-radius:6px}
+.simba p{margin:0;background:var(--card);border:3px solid var(--edge);border-radius:6px;padding:10px 12px;position:relative;font-weight:600}
+.simba p b{font-family:var(--p2);font-size:10px;color:var(--pri);display:block;margin-bottom:4px;letter-spacing:.03em}
 .lvl{display:flex;align-items:center;gap:10px;font-family:var(--p2);font-size:10px;color:var(--pri);margin:0 0 6px}
 .lvl i{flex:1;height:12px;border:2px solid var(--edge);background:var(--line);position:relative}
 .lvl i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--pri)}
@@ -295,7 +295,7 @@ const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
 const clip=(s,n)=>s.length>n?s.slice(0,n-1)+'…':s;
 const blank=v=>v==null||v===''||(Array.isArray(v)&&!v.length);
 
-/* ---------- Samba pixel ---------- */
+/* ---------- Simba pixel ---------- */
 const PC={O:'#f0a04b',D:'#b9621f',P:'#f6a3a3',W:'#fff1e0',K:'#1c120c',G:'#c2c84a',N:'#f28a9a',B:'#7cc7f5',L:'#ffd08a',H:'#ffffff'};
 const SPR_BASE=['..KK........KK..','.KOOK......KOOK.','.KPOOK....KOOPK.','.KPPOOKKKKOOPPK.','KOLOOODOODOOOOOK','KOOOOOODDOOOOOOK','KDOOOOOOOOOOOODK','KOOOGHOOOOGHOOOK','KDOOGKOOOOGKOODK','KOOOOWWNNWWOOOOK','.KOOWWWWWWWWOOK.','.KOOWWWKKWWWOOK.','..KOOWWWWWWOOK..','...KKWWWWWWKK...','.....KKKKKK.....'];
 const SPR_MOD={feliz:{7:'KOOOKOOOOOOKOOOK',8:'KDOKOKOOOOKOKODK',11:'.KOOWWKWWKWWOOK.',12:'..KOOWWKKWWOOK..'},contento:{11:'.KOOWWKWWKWWOOK.',12:'..KOOWWKKWWOOK..'},meh:{7:'KOOOKKOOOOKKOOOK'},
@@ -303,10 +303,10 @@ const SPR_MOD={feliz:{7:'KOOOKOOOOOOKOOOK',8:'KDOKOKOOOOKOKODK',11:'.KOOWWKWWKWW
 const sprCache={};
 function spr(m='ok',label){if(sprCache[m])return sprCache[m];const g=SPR_BASE.map((r,i)=>(SPR_MOD[m]||{})[i]||r);let r='';
   g.forEach((row,y)=>[...row].forEach((c,x)=>{if(c!=='.')r+=`<rect x="${x+1}" y="${y+1}" width="1.03" height="1.03" fill="${PC[c]}"/>`}));
-  return sprCache[m]=`<svg class="spr" viewBox="0 0 18 17" shape-rendering="crispEdges" role="img" aria-label="Samba ${m}">${r}</svg>`}
+  return sprCache[m]=`<svg class="spr" viewBox="0 0 18 17" shape-rendering="crispEdges" role="img" aria-label="Simba ${m}">${r}</svg>`}
 const moodKey=v=>v==null?'dormido':v<=2?'triste':v<=4?'meh':v<=6?'ok':v<=8?'contento':'feliz';
 const PAW='<svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13h4v1h2v1h1v4h-1v1h-3v-1h-2v1H8v-1H7v-4h1v-1h2zM4 8h3v1h1v3H7v1H4v-1H3V9h1zM8 3h3v1h1v3h-1v1H8V7H7V4h1zM13 3h3v1h1v3h-1v1h-3V7h-1V4h1zM17 8h3v1h1v3h-1v1h-3v-1h-1V9h1z"/></svg>';
-const SAMBA_HI=['¿Cómo estuvo tu día? Acá estoy 🐾','Un registro chiquito ya suma.','Respirá. No hace falta escribir perfecto.','Lo que sentís importa. Anotalo si querés.','Hoy también cuenta, aunque haya sido raro.','Si fue un día difícil, tengo el botón amarillo 💛'];
+const SIMBA_HI=['¿Cómo estuvo tu día? Acá estoy 🐾','Un registro chiquito ya suma.','Respirá. No hace falta escribir perfecto.','Lo que sentís importa. Anotalo si querés.','Hoy también cuenta, aunque haya sido raro.','Si fue un día difícil, tengo el botón amarillo 💛'];
 
 /* ---------- escalas ---------- */
 const MOOD_E=['','😭','😢','😞','🙁','😕','😐','🙂','😊','😄','🤩'];
@@ -587,7 +587,8 @@ function render(){
   app.innerHTML=tab==='home'?homeHTML():tab==='resumen'?resumenHTML():masHTML();
   if(tab==='resumen')drawReport();
 }
-function header(title,sub){return `<div class="top noprint"><div><h1>${title}</h1>${sub?`<small>${sub}</small>`:''}</div><button class="sosbtn" data-sos>Día difícil 💛</button></div>`}
+function header(title,sub){return `<div class="top noprint"><div><h1>${title}</h1>${sub?`<small>${sub}</small>`:''}</div></div>`}
+const sosCard=()=>`<div class="card noprint" style="margin-top:22px"><h3>💛 ¿Día difícil?</h3><p class="mute small" style="margin:0 0 10px">Respiración guiada de 1 minuto, tus personas de confianza y líneas de ayuda.</p><button class="btn full" data-sos>Abrir Día difícil</button></div>`;
 function homeHTML(){
   const t=today(),h=new Date().getHours(),hi=h<12?'Buen día ☀️':h<20?'Buenas tardes 🌼':'Buenas noches 🌙';
   const mood=S.entries.find(e=>e.type==='animo'&&e.at.startsWith(t));const draft=getDraft();
@@ -596,8 +597,8 @@ function homeHTML(){
   if(draft&&MODS[draft.mod])out+=`<div class="banner"><p>📝 Tenés un registro de <b>${MODS[draft.mod].title}</b> sin terminar.</p><button class="btn sm pri" data-draft>Seguir</button><button class="btn sm ghost" data-nodraft>Descartar</button></div>`;
   const ra=S.settings.remindAt;if(ra&&!mood&&tstr(new Date())>=ra)out+=`<div class="banner"><p>🌙 Es tu hora de registrar el ánimo del día.</p><button class="btn sm pri" data-mod="animo">Registrar</button></div>`;
   const lb=S.settings.lastBackup;if(S.entries.length>=5&&(!lb||(pd(t)-pd(lb))/864e5>=14))out+=`<div class="banner"><p>💾 ${lb?'Hace más de 2 semanas que no hacés':'Todavía no hiciste'} un backup. Tus datos viven solo en este celu.</p><button class="btn sm" data-goto="mas">Hacer backup</button></div>`;
-  const xp=S.entries.length,lv=Math.floor(xp/10)+1,hiTxt=SAMBA_HI[(pd(t).getDate()+S.entries.length)%SAMBA_HI.length];
-  out+=`<div class="samba">${spr(mood?moodKey(mood.data.animo):h>=21?'dormido':'contento')}<p><b>SAMBA:</b>${esc(mood?(mood.data.animo>=7?'¡Qué lindo que hoy estuvo bien! 🧡':mood.data.animo<=4?'Gracias por contarme. Mañana es otro día 💛':'Gracias por registrar tu día 🐾'):hiTxt)}</p></div>`;
+  const xp=S.entries.length,lv=Math.floor(xp/10)+1,hiTxt=SIMBA_HI[(pd(t).getDate()+S.entries.length)%SIMBA_HI.length];
+  out+=`<div class="simba">${spr(mood?moodKey(mood.data.animo):h>=21?'dormido':'contento')}<p><b>SIMBA:</b>${esc(mood?(mood.data.animo>=7?'¡Qué lindo que hoy estuvo bien! 🧡':mood.data.animo<=4?'Gracias por contarme. Mañana es otro día 💛':'Gracias por registrar tu día 🐾'):hiTxt)}</p></div>`;
   out+=`<div class="lvl" title="Cada registro suma 1 XP">NIVEL ${lv}<i style="--w:${xp%10*10}%"></i>${xp} XP</div>`;
   out+=`<div class="card">${mood?`<div class="mood-today" data-open="${mood.id}" role="button" tabindex="0"><span class="em">${spr(moodKey(mood.data.animo))}</span><div><b>Ánimo de hoy: ${mood.data.animo??'–'}/10</b><div class="mute small">Tocá para ver o editar</div></div></div>`
     :`<h3>¿Cómo viene tu día?</h3><p class="mute small" style="margin:0 0 10px">A la noche, registrá tu ánimo en 1 minuto.</p><button class="btn pri full" data-mod="animo">🌙 Registrar ánimo de hoy</button>`}</div>`;
@@ -609,6 +610,7 @@ function homeHTML(){
   let last='';
   for(const e of list.slice(0,shown)){const d=e.at.slice(0,10);if(d!==last){out+=`<div class="daylbl">${d===t?'Hoy':d===addDays(t,-1)?'Ayer':cap(fD(d))}</div>`;last=d}out+=cardHTML(e)}
   if(list.length>shown)out+=`<button class="btn ghost full" data-more>Ver más</button>`;
+  out+=sosCard();
   return out;
 }
 
@@ -709,7 +711,7 @@ function masHTML(){
   const s=S.settings,custom=Object.entries(s.custom||{}).flatMap(([k,a])=>a.map(v=>[k,v]));
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   return header('Más','Ajustes y tus datos')+
-  `<div class="card"><h3>💾 Tus datos</h3><p class="mute small" style="margin-top:0">Todo se guarda <b>solo en este dispositivo</b>, sin cuentas ni servidores. Hacé un backup cada tanto para no perder nada y para pasar tus datos a otro celu.</p>
+  sosCard().replace('margin-top:22px','margin-top:0')+`<div class="card"><h3>💾 Tus datos</h3><p class="mute small" style="margin-top:0">Todo se guarda <b>solo en este dispositivo</b>, sin cuentas ni servidores. Hacé un backup cada tanto para no perder nada y para pasar tus datos a otro celu.</p>
    <div class="row"><button class="btn pri" data-backup>⬇️ Descargar backup</button>${navigator.canShare?'<button class="btn" data-sharebackup>📤 Enviar backup</button>':''}<button class="btn" data-import>⬆️ Importar backup</button></div>
    <p class="mute small">${S.entries.length} registros${s.lastBackup?` · último backup: ${fD(s.lastBackup)}`:' · todavía sin backup'}</p>
    <div class="flab" style="margin-top:14px">Exportar en CSV (Excel / Sheets)</div>
@@ -832,6 +834,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab==='ho
 setInterval(()=>{if(!document.hidden&&tab==='home'&&!stack.length)render()},60000);
 
 applyTheme();render();
+/* atajos del ícono (mantener apretado): ?r=algo|calle|animo|sos */
+{const r=new URLSearchParams(location.search).get('r');
+ if(r){history.replaceState(null,'',location.pathname);if(MODS[r])openWizard(r);else if(r==='sos')openSOS()}}
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

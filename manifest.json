@@ -9,9 +9,76 @@
   "background_color": "#1d1829",
   "theme_color": "#1d1829",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pasó algo",
+      "short_name": "Pasó algo",
+      "url": "./?r=algo",
+      "icons": [
+        {
+          "src": "sc-algo.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Me callé / complací",
+      "short_name": "Me callé",
+      "url": "./?r=calle",
+      "icons": [
+        {
+          "src": "sc-calle.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ánimo de hoy",
+      "short_name": "Ánimo",
+      "url": "./?r=animo",
+      "icons": [
+        {
+          "src": "sc-animo.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Día difícil",
+      "short_name": "Día difícil",
+      "url": "./?r=sos",
+      "icons": [
+        {
+          "src": "sc-sos.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

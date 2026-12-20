@@ -1,12 +1,12 @@
 # Mi registro 🐾
 
-App web para el celular, en español, para registrar en el momento lo que pasa en el día y llevarle la información al psicólogo. Tiene estilo pixel art nocturno, y Samba, un gato naranja, es la mascota.
+App web para el celular, en español, para registrar en el momento lo que pasa en el día y llevarle la información al psicólogo. Tiene estilo pixel art nocturno, y Simba, un gato naranja, es la mascota.
 
 ## Qué tiene
 
 - **⚡ Pasó algo:** autorregistro con fecha y hora, situación, emociones con intensidad (1–10), pensamientos con grado de creencia (0–10), qué hice después y un pensamiento alternativo.
 - **🤐 Me callé / complací:** qué pasó, con quién, mi deseo, qué hice, por qué, si era deseo, responsabilidad u obligación autoimpuesta, y la emoción antes y después.
-- **🌙 Ánimo de hoy:** ánimo del 1 al 10 con las caras de Samba, emociones del día, horas de sueño, período, un logro chiquito y una nota.
+- **🌙 Ánimo de hoy:** ánimo del 1 al 10 con las caras de Simba, emociones del día, horas de sueño, período, un logro chiquito y una nota.
 - **📋 Resumen para terapia:** elegís el rango (por defecto, desde la última sesión). Trae el gráfico de ánimo con los días de período marcados, las emociones más frecuentes y la tabla de "Pasó algo" con el formato de la planilla, más los registros de "Me callé". Se exporta a PDF o se copia como texto.
 - **💾 Tus datos:** backup e importación en un archivo JSON, y exportación a CSV.
 - **💛 Día difícil:** respiración guiada de 1 minuto, tus personas de confianza, TelefonSeelsorge (0800 111 0 111) y el 112.
