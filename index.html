@@ -136,7 +136,7 @@ input[type=range].untouched{opacity:.45}
 .stepper .val{font-size:34px;min-width:4ch}
 /* picker */
 .modal{position:fixed;inset:0;z-index:60;background:#1a162899;display:flex;align-items:flex-end;justify-content:center}
-.modal .box{background:var(--bg);width:100%;max-width:640px;border-radius:28px 28px 0 0;padding:22px 16px calc(20px + env(safe-area-inset-bottom))}
+.modal .box{max-height:100dvh;overflow-y:auto;background:var(--bg);width:100%;max-width:640px;border-radius:28px 28px 0 0;padding:22px 16px calc(20px + env(safe-area-inset-bottom))}
 .modal.center{align-items:center;padding:16px}
 .modal.center .box{border-radius:26px;max-width:420px}
 .modal h2{font-size:24px;margin-bottom:14px}
@@ -258,8 +258,16 @@ input[type=range]::-moz-range-thumb{border-radius:3px;background:#fff8ee;border:
     <button class="pick" data-mod="algo" style="background:var(--peach)"><span class="em">⚡</span><span><b>Pasó algo</b><small>Situación, emociones y pensamientos</small></span></button>
     <button class="pick" data-mod="calle" style="background:var(--sky)"><span class="em">🤐</span><span><b>Me callé / complací</b><small>Cuando no dije o hice lo que quería</small></span></button>
     <button class="pick" data-mod="animo" style="background:var(--pri-soft)"><span class="em">🌙</span><span><b>Ánimo de hoy</b><small>Una vez al día, a la noche</small></span></button>
+    <button class="pick" data-mod="puente" style="background:var(--lemon)"><span class="em">🌉</span><span><b>Formulario puente</b><small>Antes de cada sesión</small></span></button>
+    <button class="pick" data-note style="background:var(--mint)"><span class="em">📝</span><span><b>Anotar para la próxima sesión</b><small>Algo que no querés olvidarte de hablar</small></span></button>
     <button class="btn ghost full" data-close>Cancelar</button>
   </div>
+</div>
+
+<div class="modal center" id="noteM" hidden>
+  <div class="box"><h2>📝 Para la próxima sesión</h2><p class="mute small" style="margin-top:0">Aparece en la pregunta 3 del formulario puente y en el resumen para terapia.</p>
+  <textarea id="noteTxt" rows="4" placeholder="Quiero hablar de…"></textarea>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" data-nclose>Cancelar</button><button class="btn pri" data-nsave>Guardar nota</button></div></div>
 </div>
 
 <div class="modal center" id="ask" hidden>
@@ -353,6 +361,17 @@ const MODS={
   {t:'La próxima vez',h:'Opcional. ¿Qué podrías hacer distinto?',f:[
     {k:'proxima',type:'text',label:'La próxima vez',sug:['tomarme un minuto antes de responder','decir "lo pienso y te aviso"','decir que no con amabilidad','decir lo que siento','nada, estuvo bien así']}]}
  ]},
+ puente:{title:'Formulario puente',icon:'🌉',color:'#ffd27a',steps:[
+  {t:'La sesión anterior',h:'¿Qué punto importante tratamos en la sesión anterior? ¿Aprendiste algo sobre vos? ¿Sacaste alguna conclusión?',f:[
+    {k:'fecha',type:'date',label:'Fecha de la sesión'},
+    {k:'q1',type:'text',label:'1 · Lo importante, lo que aprendí y mis conclusiones',sug:['me di cuenta de que…','aprendí que…','me quedé pensando en…','mi conclusión es que…']}]},
+  {t:'Lo que me movió',h:'¿Hubo algo que te molestara en la sesión anterior? ¿Hay algo que te cueste manifestar? ¿Hubo algo que te provocó alguna emoción?',f:[
+    {k:'q2',type:'text',label:'2 · Lo que me molestó, lo que me cuesta decir y lo que me emocionó',sug:['nada me molestó','me molestó cuando…','me cuesta decir que…','me emocioné cuando…']}]},
+  {t:'Lo que quedó pendiente',h:'¿Hay algo que no te dio tiempo a hablar o que se te olvidó, pero pienses que es relevante? ¿Algún asunto al que quieras dedicarle atención en la próxima sesión?',f:[
+    {k:'q3',type:'text',label:'3 · Lo que quedó pendiente y lo que quiero trabajar',sug:['quiero hablar de…','me olvidé de contar…','me gustaría profundizar en…']}]},
+  {t:'Lo que todavía no entiendo',h:'¿Hay algo que todavía seguís sin entender sobre tus conductas, emociones o pensamientos?',f:[
+    {k:'q4',type:'text',label:'4 · Lo que todavía no entiendo de mí',sug:['por qué reacciono así cuando…','por qué me cuesta…','de dónde viene…']}]}
+ ]},
  animo:{title:'Ánimo de hoy',icon:'🌙',color:'#c9b6ff',steps:[
   {t:'¿Cómo estuvo tu día?',h:'Ánimo del 1 (muy mal) al 10 (muy bien), y cuánta ansiedad sentiste.',f:[
     {k:'fecha',type:'date'},
@@ -373,10 +392,10 @@ const fieldsOf=m=>MODS[m].steps.flatMap(s=>s.f);
 
 /* ---------- datos ---------- */
 const KEY='miRegistro.v1',DKEY='miRegistro.draft';
-const blankState=()=>({v:1,entries:[],settings:{sessions:[],contacts:[],remindAt:'',theme:'dark',custom:{},lastBackup:null}});
+const blankState=()=>({v:1,entries:[],notes:[],settings:{sessions:[],contacts:[],remindAt:'',theme:'dark',custom:{},lastBackup:null}});
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));
-    if(s&&Array.isArray(s.entries)){s.settings={...blankState().settings,...(s.settings||{})};return s}}catch(e){}
+    if(s&&Array.isArray(s.entries)){s.settings={...blankState().settings,...(s.settings||{})};if(!Array.isArray(s.notes))s.notes=[];return s}}catch(e){}
   return blankState();
 }
 let S=load(),storageOK=true;
@@ -414,7 +433,10 @@ function ask(title,text,btns){return new Promise(res=>{
 
 /* ---------- wizard ---------- */
 const sheet=$('#sheet');let W=null;
-function initData(mod){return mod==='animo'?{fecha:today()}:{at:nowL()}}
+const pendingNotes=()=>S.notes.filter(n=>!n.used).sort((a,b)=>a.at.localeCompare(b.at));
+function initData(mod){
+  if(mod==='puente'){const pn=pendingNotes();return {fecha:today(),q3:pn.map(n=>'• '+n.text).join('\n'),_notes:pn.map(n=>n.id)}}
+  return mod==='animo'?{fecha:today()}:{at:nowL()}}
 function openWizard(mod,entry){
   if(!entry&&mod==='animo'){const ex=S.entries.find(e=>e.type==='animo'&&e.at.slice(0,10)===today());if(ex){entry=ex;toast('Ya registraste el ánimo de hoy: lo podés editar ✏️')}}
   W={mod,id:entry?.id||null,step:0,data:entry?structuredClone(mod==='animo'?entry.data:{...entry.data,at:entry.at}):initData(mod)};
@@ -435,7 +457,7 @@ function fieldHTML(f){
   let h='';
   switch(f.type){
    case 'dt':return `<label class="dt">🕒 Fecha y hora <input type="datetime-local" data-k="${f.k}" value="${esc(v||'')}"></label>`;
-   case 'date':return `<label class="dt">📅 Día <input type="date" data-k="${f.k}" value="${esc(v||'')}"></label>`;
+   case 'date':return `<label class="dt">📅 ${esc(f.label&&f.k!=='fecha'||W.mod==='puente'?f.label:'Día')} <input type="date" data-k="${f.k}" value="${esc(v||'')}"></label>`;
    case 'text':{
      const low=(v||'').toLowerCase();
      h=`${lab}<textarea data-k="${f.k}" rows="4" placeholder="${esc(f.ph||'Escribí acá o tocá una sugerencia…')}">${esc(v||'')}</textarea>`+
@@ -525,21 +547,23 @@ sheet.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.add){e
 
 async function saveEntry(){
   const d=structuredClone(W.data);let at;
-  if(W.mod==='animo'){
+  const noteIds=d._notes||[];delete d._notes;
+  if(W.mod==='animo'||W.mod==='puente'){
     const day=d.fecha||today(),prev=S.entries.find(e=>e.id===W.id);
     at=day+'T'+(prev&&prev.at.slice(0,10)===day?prev.at.slice(11,16):tstr(new Date()));
-    const dup=S.entries.find(e=>e.type==='animo'&&e.at.slice(0,10)===day&&e.id!==W.id);
-    if(dup){const ok=await ask('Ya hay un ánimo para ese día','¿Querés reemplazarlo por este?',[{label:'Cancelar',value:false,cls:'ghost'},{label:'Reemplazar',value:true,cls:'pri'}]);if(!ok)return;S.entries=S.entries.filter(e=>e!==dup)}
+    const dup=S.entries.find(e=>e.type===W.mod&&e.at.slice(0,10)===day&&e.id!==W.id);
+    if(dup){const ok=await ask(W.mod==='animo'?'Ya hay un ánimo para ese día':'Ya hay un formulario para esa sesión','¿Querés reemplazarlo por este?',[{label:'Cancelar',value:false,cls:'ghost'},{label:'Reemplazar',value:true,cls:'pri'}]);if(!ok)return;S.entries=S.entries.filter(e=>e!==dup)}
   }else{at=d.at||nowL();delete d.at}
   const content=Object.entries(d).filter(([k])=>k!=='fecha').some(([,v])=>!blank(v));
   if(!content){toast('Todavía está vacío: anotá aunque sea una cosita ✏️');return}
   const now=new Date().toISOString(),ex=W.id&&S.entries.find(e=>e.id===W.id);
   if(ex)Object.assign(ex,{at,data:d,updated:now});
   else S.entries.push({id:uid(),type:W.mod,at,data:d,created:now,updated:now});
+  if(W.mod==='puente')S.notes.forEach(n=>{if(noteIds.includes(n.id))n.used=at.slice(0,10)});
   if(!persist())return;
   clearDraft();const mod=W.mod;closeLayer(sheet);
   const xp=S.entries.length,up=!ex&&xp%10===0;
-  toast(ex?'Cambios guardados ✓':up?`¡SUBISTE AL NIVEL ${xp/10+1}! 🏆`:mod==='animo'?'+1 XP · Gracias por registrar tu día 🌙':'+1 XP · ¡Bien ahí por registrarlo! 🐾');
+  toast(ex?'Cambios guardados ✓':up?`¡SUBISTE AL NIVEL ${xp/10+1}! 🏆`:mod==='puente'?'+1 XP · Formulario listo para tu sesión 🌉':mod==='animo'?'+1 XP · Gracias por registrar tu día 🌙':'+1 XP · ¡Bien ahí por registrarlo! 🐾');
 }
 
 /* ---------- formateo de entradas ---------- */
@@ -557,6 +581,7 @@ const tipoTxt=v=>v?v.replace(/^\S+\s/,''):'';
 function cardHTML(e){
   const d=e.data;let title,body='',chips=[];
   if(e.type==='algo'){title='⚡ Pasó algo';body=d.situacion||d.pensamientos||'';chips=(d.emociones||[]).map(x=>`${emoIcon(x.e)} ${x.e}${x.i!=null?' '+x.i:''}`)}
+  else if(e.type==='puente'){title='🌉 Formulario puente · sesión del '+fD(e.at);body=d.q1||d.q3||d.q2||d.q4||''}
   else if(e.type==='calle'){title='🤐 '+cap((d.que||[]).join(' · ')||'Me callé / complací');body=[d.conquien?.length?'con '+d.conquien.join(', '):'',d.situacion].filter(Boolean).join(' — ');chips=(d.porque||[])}
   else{title=`${d.animo!=null?MOOD_E[d.animo]:'🌙'} Ánimo ${d.animo!=null?d.animo+'/10':''}`;body=d.logro?'🌱 '+d.logro:(d.nota||'');chips=(d.emociones||[]).map(x=>emoIcon(x)+' '+x);if(d.periodo==='sí')chips.push('🩸 período');if(d.sueno!=null)chips.push('😴 '+d.sueno+' h');if(d.ansiedad!=null)chips.push('😰 ansiedad '+d.ansiedad);if(d.social)chips.push(d.social==='no'?'🫥 sin contacto':'🫂 '+d.social.replace('sí, ',''))}
   return `<article class="entry t-${e.type}" data-open="${e.id}" tabindex="0" role="button"><div class="eh"><b>${esc(title)}</b><time>${e.type==='animo'?'':e.at.slice(11,16)}</time></div>${body?`<p>${esc(clip(body,120))}</p>`:''}${chips.length?`<div class="mini">${chips.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}</article>`;
@@ -606,7 +631,7 @@ function homeHTML(){
   const days=[...Array(7)].map((_,i)=>addDays(t,i-6)),has=new Set(S.entries.map(e=>e.at.slice(0,10)));const cnt=days.filter(d=>has.has(d)).length;let racha=0;for(let d=has.has(t)?t:addDays(t,-1);has.has(d);d=addDays(d,-1))racha++;
   out+=`<div class="card"><h3>Tu semana${racha>=2?` <span class="xp" style="display:inline;color:var(--pri)">· RACHA ${racha}</span>`:''}</h3><div class="week">${days.map(d=>`<div><i class="${has.has(d)?'on':''} ${d===t?'today':''}">${has.has(d)?PAW:''}</i>${DIAS[pd(d).getDay()]}</div>`).join('')}</div><p class="mute small" style="margin:6px 0 0">${cnt?`Registraste ${cnt} de los últimos 7 días. Cada registro suma 🌱`:'Cuando quieras, acá estoy. Sin presión 💛'}</p></div>`;
   const list=S.entries.filter(e=>filter==='todo'||e.type===filter).sort((a,b)=>b.at.localeCompare(a.at));
-  out+=`<div class="chips noprint">${[['todo','Todo'],['algo','⚡ Pasó algo'],['calle','🤐 Me callé'],['animo','🌙 Ánimo']].map(([k,l])=>`<button class="chip ${filter===k?'on':''}" data-filter="${k}">${l}</button>`).join('')}</div>`;
+  out+=`<div class="chips noprint">${[['todo','Todo'],['algo','⚡ Pasó algo'],['calle','🤐 Me callé'],['animo','🌙 Ánimo'],['puente','🌉 Puente']].map(([k,l])=>`<button class="chip ${filter===k?'on':''}" data-filter="${k}">${l}</button>`).join('')}</div>`;
   if(!list.length)out+=`<div class="empty">${spr('dormido')}<p>Todavía no hay registros${filter!=='todo'?' de este tipo':''}.<br>Tocá <b>Registrar</b> cuando pase algo.</p></div>`;
   let last='';
   for(const e of list.slice(0,shown)){const d=e.at.slice(0,10);if(d!==last){out+=`<div class="daylbl">${d===t?'Hoy':d===addDays(t,-1)?'Ayer':cap(fD(d))}</div>`;last=d}out+=cardHTML(e)}
@@ -632,6 +657,9 @@ function resumenHTML(){
     <div class="row" style="margin-top:12px"><button class="btn pri" data-pdf>🖨️ PDF / imprimir</button><button class="btn" data-copy>📋 Copiar texto</button>${navigator.share?'<button class="btn" data-share>📤 Compartir</button>':''}</div>
     <p class="mute small" style="margin:10px 0 0">Para PDF: en la ventana de impresión elegí <b>“Guardar como PDF”</b>.</p>
     <button class="btn ghost full" style="margin-top:12px" data-sesion>✅ Hoy tuve sesión</button></div>
+  <div class="card noprint"><h3>🌉 Antes de tu sesión</h3>
+    <div class="row"><button class="btn pri" data-mod="puente">🌉 Formulario puente</button><button class="btn" data-note>📝 Anotar algo</button></div>
+    ${(()=>{const pn=pendingNotes();return pn.length?`<div class="flab" style="margin-top:14px">Notas para la próxima sesión (${pn.length})</div><ul class="list">${pn.map(n=>`<li><span>${esc(n.text)} <span class="mute small">· ${fD(n.at)}</span></span><button class="x" data-delnote="${n.id}" aria-label="Borrar nota">✕</button></li>`).join('')}</ul>`:'<p class="mute small" style="margin:10px 0 0">Todavía no anotaste nada para la próxima sesión.</p>'})()}</div>
   <div class="card" id="report"></div>`;
 }
 const inRange=(f,t)=>S.entries.filter(e=>{const d=e.at.slice(0,10);return d>=f&&d<=t}).sort((a,b)=>a.at.localeCompare(b.at));
@@ -683,6 +711,9 @@ function drawReport(){
       return `<div class="item"><p><b>${fNumT(e.at)}</b> · ${esc(cap((d.que||[]).join(', ')))}${d.conquien?.length?' · con '+esc(d.conquien.join(', ')):''}</p>${L('Situación',d.situacion)}${L('Mi deseo',d.deseo)}${L('Lo que hice',d.hice)}${L('Por qué',(d.porque||[]).join(', '))}${L('Era',tipoTxt(d.tipo))}${L('Emoción antes → después',fmtEmo(d.emociones,true))}${L('La próxima vez',d.proxima)}</div>`}).join('')}</div>`;
   }else h+='<p class="mute">Sin registros en este rango.</p>';
   if(M.length)h+=`<h3>Ánimo de cada día</h3><table class="stack"><thead><tr><th>Día</th><th>Ánimo</th><th>Ansiedad</th><th>Emociones</th><th>Sueño</th><th>Período</th><th>Contacto</th><th>Logro / nota</th></tr></thead><tbody>${M.map(e=>{const d=e.data;return `<tr><td>${cap(fD(e.at))}</td><td>${d.animo!=null?MOOD_E[d.animo]+' '+d.animo:''}</td><td>${d.ansiedad??''}</td><td>${esc((d.emociones||[]).join(', '))}</td><td>${d.sueno!=null?d.sueno+' h':''}</td><td>${d.periodo==='sí'?'🩸 sí':d.periodo||''}</td><td>${esc(d.social||'')}</td><td>${esc([d.logro,d.nota].filter(Boolean).join(' · '))}</td></tr>`}).join('')}</tbody></table>`;
+  const P=S.entries.filter(e=>e.type==='puente'&&e.at.slice(0,10)>=from).sort((a,b)=>a.at.localeCompare(b.at)),pn=pendingNotes();
+  if(P.length){h+=`<h3>🌉 Formulario puente</h3>`+P.map(e=>{const d=e.data,f=fieldsOf('puente');return `<div class="item"><p><b>Sesión del ${fD(e.at)}</b></p>${f.filter(x=>x.k!=='fecha'&&d[x.k]).map(x=>`<p><b>${esc(x.label)}</b><br>${esc(d[x.k]).replace(/\n/g,'<br>')}</p>`).join('')}</div>`}).join('')}
+  if(pn.length)h+=`<h3>📝 Notas para la sesión</h3><div class="item">${pn.map(n=>`<p>• ${esc(n.text)} <span class="mute small">(${fD(n.at)})</span></p>`).join('')}</div>`;
   h+=`<p class="foot">Hecho con Mi registro · los datos se guardan solo en mi dispositivo.</p>`;
   el.innerHTML=h;
   el.querySelectorAll('table.stack').forEach(tb=>{const hs=[...tb.rows[0].cells].map(c=>c.textContent);tb.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=hs[i]||''))});
@@ -701,6 +732,9 @@ function reportText(){
   if(!C.length)L.push('Sin registros.');
   if(st.why.length)L.push('Por qué más repetidos: '+st.why.slice(0,5).map(([k,n])=>`${k} (${n})`).join(', '));
   C.forEach(e=>{const d=e.data,p=(l,v)=>v&&L.push(`  ${l}: ${v}`);L.push(`• ${fNumT(e.at)} · ${(d.que||[]).join(', ')||'–'}${d.conquien?.length?' · con '+d.conquien.join(', '):''}`);p('Situación',d.situacion);p('Mi deseo',d.deseo);p('Lo que hice',d.hice);p('Por qué',(d.porque||[]).join(', '));p('Era',tipoTxt(d.tipo));p('Emoción antes→después',fmtEmo(d.emociones,true));p('La próxima vez',d.proxima)});
+  const P=S.entries.filter(e=>e.type==='puente'&&e.at.slice(0,10)>=from).sort((a,b)=>a.at.localeCompare(b.at)),pn=pendingNotes();
+  if(P.length){L.push('','— FORMULARIO PUENTE —');P.forEach(e=>{L.push(`• Sesión del ${fNum(e.at)}`);fieldsOf('puente').filter(x=>x.k!=='fecha'&&e.data[x.k]).forEach(x=>L.push(`  ${x.label}:`,...e.data[x.k].split('\n').map(l=>'    '+l)))})}
+  if(pn.length){L.push('','— NOTAS PARA LA SESIÓN —');pn.forEach(n=>L.push('• '+n.text))}
   return L.join('\n');
 }
 async function copyText(t){
@@ -719,7 +753,7 @@ function masHTML(){
    <div class="row"><button class="btn pri" data-backup>⬇️ Descargar backup</button>${navigator.canShare?'<button class="btn" data-sharebackup>📤 Enviar backup</button>':''}<button class="btn" data-import>⬆️ Importar backup</button></div>
    <p class="mute small">${S.entries.length} registros${s.lastBackup?` · último backup: ${fD(s.lastBackup)}`:' · todavía sin backup'}</p>
    <div class="flab" style="margin-top:14px">Exportar en CSV (Excel / Sheets)</div>
-   <div class="row"><button class="btn sm" data-csv="algo">⚡ Pasó algo</button><button class="btn sm" data-csv="calle">🤐 Me callé</button><button class="btn sm" data-csv="animo">🌙 Ánimo</button></div></div>
+   <div class="row"><button class="btn sm" data-csv="algo">⚡ Pasó algo</button><button class="btn sm" data-csv="calle">🤐 Me callé</button><button class="btn sm" data-csv="animo">🌙 Ánimo</button><button class="btn sm" data-csv="puente">🌉 Puente</button></div></div>
   <div class="card"><h3>🗓️ Mis sesiones</h3><p class="mute small" style="margin-top:0">El resumen para terapia arranca por defecto desde la última sesión.</p>
    <div class="row"><input type="date" id="sesDate" value="${today()}" style="flex:1 1 160px"><button class="btn sm pri" data-addses>Agregar</button></div>
    <ul class="list">${[...s.sessions].sort().reverse().slice(0,8).map(d=>`<li><span>${cap(fD(d))}</span><button class="x" data-delses="${d}" aria-label="Borrar sesión">✕</button></li>`).join('')||'<li class="mute">Todavía no marcaste sesiones.</li>'}</ul></div>
@@ -737,7 +771,7 @@ function masHTML(){
 function download(name,text,mime){
   const url=URL.createObjectURL(new Blob([text],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
-const backupJSON=()=>JSON.stringify({app:'mi-registro',v:1,exported:new Date().toISOString(),entries:S.entries,settings:S.settings},null,1);
+const backupJSON=()=>JSON.stringify({app:'mi-registro',v:1,exported:new Date().toISOString(),entries:S.entries,notes:S.notes,settings:S.settings},null,1);
 const backupName=()=>`mi-registro-backup-${today()}.json`;
 function markBackup(){S.settings.lastBackup=today();persist();render()}
 const csvCell=v=>{v=String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
@@ -745,6 +779,7 @@ function csvFor(type){
   const es=S.entries.filter(e=>e.type===type).sort((a,b)=>a.at.localeCompare(b.at));let rows;
   if(type==='algo')rows=[['Fecha y hora','Situación','Emoción(es) e intensidad','Pensamientos','Grado de creencia (0-10)','Qué hice después','Pensamiento alternativo'],...es.map(e=>{const d=e.data;return [fNumT(e.at),d.situacion,fmtEmo(d.emociones),d.pensamientos,d.creencia,d.despues,d.alternativo]})];
   else if(type==='calle')rows=[['Fecha y hora','Qué pasó','Con quién','Situación','Mi deseo','Qué hice','Por qué','Deseo / responsabilidad / obligación','Emoción antes→después','La próxima vez'],...es.map(e=>{const d=e.data;return [fNumT(e.at),(d.que||[]).join(', '),(d.conquien||[]).join(', '),d.situacion,d.deseo,d.hice,(d.porque||[]).join(', '),tipoTxt(d.tipo),fmtEmo(d.emociones,true),d.proxima]})];
+  else if(type==='puente')rows=[['Fecha de la sesión','1 · Sesión anterior','2 · Lo que me movió','3 · Pendiente','4 · Lo que no entiendo'],...es.map(e=>{const d=e.data;return [fNum(e.at),d.q1,d.q2,d.q3,d.q4]})];
   else rows=[['Fecha','Ánimo (1-10)','Ansiedad (0-10)','Emociones','Horas de sueño','Período','Habló con alguien','Logro','Nota'],...es.map(e=>{const d=e.data;return [fNum(e.at),d.animo,d.ansiedad,(d.emociones||[]).join(', '),d.sueno!=null?String(d.sueno).replace('.',','):'',d.periodo,d.social,d.logro,d.nota]})];
   return '\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
 }
@@ -756,6 +791,7 @@ async function importBackup(file){
   if(!go)return;
   const map=new Map(S.entries.map(e=>[e.id,e]));let nu=0;ok.forEach(e=>{if(!map.has(e.id))nu++;map.set(e.id,e)});S.entries=[...map.values()];
   const s=obj.settings||{};
+  if(Array.isArray(obj.notes)){const nm=new Map(S.notes.map(n=>[n.id,n]));obj.notes.filter(n=>n&&n.id&&typeof n.text==='string'&&typeof n.at==='string').forEach(n=>nm.set(n.id,n));S.notes=[...nm.values()]}
   S.settings.sessions=[...new Set([...S.settings.sessions,...(Array.isArray(s.sessions)?s.sessions:[])])];
   if(!S.settings.contacts.length&&Array.isArray(s.contacts))S.settings.contacts=s.contacts.filter(c=>c&&c.name);
   if(s.custom&&typeof s.custom==='object')for(const [k,a] of Object.entries(s.custom))if(Array.isArray(a))S.settings.custom[k]=[...new Set([...(S.settings.custom[k]||[]),...a])];
@@ -794,6 +830,13 @@ function breathe(){
 document.querySelector('nav.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b){tab=b.dataset.tab;if(tab==='resumen')R=null;render();scrollTo(0,0)}});
 const pick=$('#pick');
 $('#fab').addEventListener('click',()=>{pick.hidden=false});
+const noteM=$('#noteM');
+function openNote(){$('#noteTxt').value='';noteM.hidden=false;setTimeout(()=>$('#noteTxt').focus(),50)}
+noteM.addEventListener('click',e=>{
+  if(e.target===noteM||e.target.closest('[data-nclose]'))noteM.hidden=true;
+  else if(e.target.closest('[data-nsave]')){const t=$('#noteTxt').value.trim();if(!t){toast('Escribí la nota primero ✏️');return}
+    S.notes.push({id:uid(),at:nowL(),text:t,used:false});if(persist()){noteM.hidden=true;toast('Anotado para la próxima sesión 📝');render()}}});
+pick.addEventListener('click',e=>{if(e.target.closest('[data-note]')){pick.hidden=true;openNote();return}});
 pick.addEventListener('click',e=>{const b=e.target.closest('[data-mod]');if(b||e.target===pick||e.target.closest('[data-close]'))pick.hidden=true;if(b)openWizard(b.dataset.mod)});
 app.addEventListener('click',async e=>{
   const t=e.target,c=s=>t.closest(s);let b;
@@ -809,6 +852,8 @@ app.addEventListener('click',async e=>{
   else if(c('[data-pdf]')){try{window.print()}catch(err){toast('Tu navegador no deja imprimir desde acá')}}
   else if(c('[data-copy]'))copyText(reportText());
   else if(c('[data-share]')){try{await navigator.share({title:'Resumen para terapia',text:reportText()})}catch(err){}}
+  else if(c('[data-note]'))openNote();
+  else if(b=c('[data-delnote]')){S.notes=S.notes.filter(n=>n.id!==b.dataset.delnote);persist();render()}
   else if(c('[data-sesion]')){const t2=today();if(!S.settings.sessions.includes(t2))S.settings.sessions.push(t2);persist();R=null;render();toast('Sesión de hoy marcada ✅ el próximo resumen arranca desde acá')}
   else if(c('[data-backup]')){download(backupName(),backupJSON(),'application/json');markBackup();toast('Backup descargado 💾')}
   else if(c('[data-sharebackup]')){const f=new File([backupJSON()],backupName(),{type:'application/json'});
