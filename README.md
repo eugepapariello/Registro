@@ -9,7 +9,8 @@ App web para el celular, en español, para registrar en el momento lo que pasa e
 - **🌙 Ánimo de hoy:** ánimo del 1 al 10 con las caras de Simba, ansiedad del 0 al 10, emociones del día, horas de sueño, período, si hablaste con alguien, un logro chiquito y una nota.
 - **🌉 Formulario puente:** las 4 preguntas para antes de cada sesión, guardadas por fecha de sesión.
 - **📝 Anotar para la próxima sesión:** notas rápidas en cualquier momento de la semana. Aparecen solas en la pregunta 3 del formulario puente y en el resumen.
-- **📋 Resumen para terapia:** elegís el rango (por defecto, desde la última sesión). Trae el gráfico de ánimo con los días de período marcados, las emociones más frecuentes y la tabla de "Pasó algo" con el formato de la planilla, más los registros de "Me callé", el formulario puente y las notas para la sesión. Se exporta a PDF o se copia como texto.
+- **🎯 Objetivos:** semanales (máximo 5) y mensuales, con check y barra de progreso. Lo que no se cumplió se pasa a la semana siguiente con un toque, o se suelta.
+- **📋 Resumen para terapia:** elegís el rango (por defecto, desde la última sesión). Trae el gráfico de ánimo con los días de período marcados, las emociones más frecuentes y la tabla de "Pasó algo" con el formato de la planilla, más los registros de "Me callé", los objetivos, el formulario puente y las notas para la sesión. Se exporta a PDF o se copia como texto.
 - **💾 Tus datos:** backup e importación en un archivo JSON, y exportación a CSV.
 - **💛 Día difícil:** respiración guiada de 1 minuto, tus personas de confianza, TelefonSeelsorge (0800 111 0 111) y el 112.
 - Funciona sin internet y se puede instalar como app.
