@@ -10,7 +10,8 @@ App web para el celular, en español, para registrar en el momento lo que pasa e
 - **🌉 Formulario puente:** las 4 preguntas para antes de cada sesión, guardadas por fecha de sesión.
 - **📝 Anotar para la próxima sesión:** notas rápidas en cualquier momento de la semana. Aparecen solas en la pregunta 3 del formulario puente y en el resumen.
 - **🎯 Objetivos:** semanales (máximo 5) y mensuales, con check y barra de progreso. Lo que no se cumplió se pasa a la semana siguiente con un toque, o se suelta.
-- **📋 Resumen para terapia:** elegís el rango (por defecto, desde la última sesión). Trae el gráfico de ánimo con los días de período marcados, las emociones más frecuentes y la tabla de "Pasó algo" con el formato de la planilla, más los registros de "Me callé", los objetivos, el formulario puente y las notas para la sesión. Se exporta a PDF o se copia como texto.
+- **🔁 Hábitos:** todos los días o X veces por semana. Se marcan en Inicio o en Objetivos (también días anteriores), y en el resumen y el CSV sale el % de cumplimiento.
+- **📋 Resumen para terapia:** elegís el rango (por defecto, desde la última sesión). Trae el gráfico de ánimo con los días de período marcados, las emociones más frecuentes y la tabla de "Pasó algo" con el formato de la planilla, más los registros de "Me callé", los hábitos con su % de cumplimiento, los objetivos, el formulario puente y las notas para la sesión. Se exporta a PDF o se copia como texto.
 - **💾 Tus datos:** backup e importación en un archivo JSON, y exportación a CSV.
 - **💛 Día difícil:** respiración guiada de 1 minuto, tus personas de confianza, TelefonSeelsorge (0800 111 0 111) y el 112.
 - Funciona sin internet y se puede instalar como app.

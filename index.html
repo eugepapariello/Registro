@@ -200,6 +200,23 @@ td small{display:block;color:var(--mute);margin-top:4px}
 .gcomplete{display:flex;align-items:center;gap:12px;background:var(--pri-soft);border:3px solid var(--edge);border-radius:6px;padding:10px;margin-top:10px}
 .gcomplete .spr{width:56px;height:56px;flex:none}
 @media(prefers-reduced-motion:reduce){.gbar i{transition:none}}
+/* ---- hábitos ---- */
+.hab{padding:12px 0;border-bottom:2px dashed var(--line)}
+.hab:last-child{border-bottom:0}
+.hab .hh{display:flex;align-items:center;gap:8px}
+.hab .hh b{flex:1;min-width:0;overflow-wrap:anywhere;font-size:17px}
+.hab .hh small{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.hab .pct{font-family:var(--px);font-size:20px;color:var(--pri);white-space:nowrap}
+.hdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:8px}
+.hdays button{border:2px solid var(--line);background:var(--bg);border-radius:4px;min-height:48px;padding:2px 0;font-size:11px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.hdays button i{font-style:normal;font-size:16px;line-height:1;color:var(--pri)}
+.hdays button.on{background:var(--pri-soft);border-color:var(--pri);color:var(--ink)}
+.hdays button.today{outline:2px solid var(--pri);outline-offset:1px}
+.htoday{display:flex;align-items:center;gap:10px;padding:8px 0}
+.htoday .ck{flex:none;width:44px;height:44px;border:3px solid var(--edge);border-radius:4px;background:var(--bg);font-size:22px;display:grid;place-items:center;box-shadow:3px 3px 0 var(--edge)}
+.htoday.done .ck{background:var(--pri);color:var(--pri-ink)}
+.htoday span{flex:1;min-width:0;overflow-wrap:anywhere}
+.htoday small{color:var(--mute)}
 /* ---- piel pixel art ---- */
 h1,h2,h3,.btn,.chip,.fab,nav.tabs button,.sosbtn,.sh-h b,.flab,.daylbl,.entry b,.pick b,.kpis b,.val,.link{font-family:var(--px)}
 h1,h2,h3{font-weight:700;letter-spacing:.01em}
@@ -427,10 +444,10 @@ const fieldsOf=m=>MODS[m].steps.flatMap(s=>s.f);
 
 /* ---------- datos ---------- */
 const KEY='miRegistro.v1',DKEY='miRegistro.draft';
-const blankState=()=>({v:1,entries:[],notes:[],goals:[],settings:{sessions:[],contacts:[],remindAt:'',theme:'dark',custom:{},lastBackup:null}});
+const blankState=()=>({v:1,entries:[],notes:[],goals:[],habits:[],settings:{sessions:[],contacts:[],remindAt:'',theme:'dark',custom:{},lastBackup:null}});
 function load(){
   try{const s=JSON.parse(localStorage.getItem(KEY));
-    if(s&&Array.isArray(s.entries)){s.settings={...blankState().settings,...(s.settings||{})};if(!Array.isArray(s.notes))s.notes=[];if(!Array.isArray(s.goals))s.goals=[];return s}}catch(e){}
+    if(s&&Array.isArray(s.entries)){s.settings={...blankState().settings,...(s.settings||{})};if(!Array.isArray(s.notes))s.notes=[];if(!Array.isArray(s.goals))s.goals=[];if(!Array.isArray(s.habits))s.habits=[];return s}}catch(e){}
   return blankState();
 }
 let S=load(),storageOK=true;
@@ -665,6 +682,8 @@ function homeHTML(){
     :`<h3>¿Cómo viene tu día?</h3><p class="mute small" style="margin:0 0 10px">A la noche, registrá tu ánimo en 1 minuto.</p><button class="btn pri full" data-mod="animo">🌙 Registrar ánimo de hoy</button>`}</div>`;
   const days=[...Array(7)].map((_,i)=>addDays(t,i-6)),has=new Set(S.entries.map(e=>e.at.slice(0,10)));const cnt=days.filter(d=>has.has(d)).length;let racha=0;for(let d=has.has(t)?t:addDays(t,-1);has.has(d);d=addDays(d,-1))racha++;
   out+=`<div class="card"><h3>Tu semana${racha>=2?` <span class="xp" style="display:inline;color:var(--pri)">· RACHA ${racha}</span>`:''}</h3><div class="week">${days.map(d=>`<div><i class="${has.has(d)?'on':''} ${d===t?'today':''}">${has.has(d)?PAW:''}</i>${DIAS[pd(d).getDay()]}</div>`).join('')}</div><p class="mute small" style="margin:6px 0 0">${cnt?`Registraste ${cnt} de los últimos 7 días. Cada registro suma 🌱`:'Cuando quieras, acá estoy. Sin presión 💛'}</p></div>`;
+  {const hs=habitsActive();if(hs.length){const dn=hs.filter(x=>x.days.includes(t)).length;
+   out+=`<div class="card"><h3>🔁 Hábitos de hoy <span class="xp" style="display:inline;color:var(--pri)">· ${dn}/${hs.length}</span></h3>${hs.map(x=>{const on=x.days.includes(t);return `<div class="htoday ${on?'done':''}"><button class="ck" data-hday="${x.id}|${t}" aria-pressed="${on}" aria-label="${esc(x.text)}">${on?'✓':''}</button><span>${esc(x.text)} <small>· ${freqLabel(x.freq)}</small></span></div>`}).join('')}</div>`}}
   {const wk=goalsOf('semana',weekKey(t)),dn=wk.filter(g=>g.done).length;
    out+=`<div class="card" data-goto="obj" role="button" tabindex="0" style="cursor:pointer"><h3>🎯 Objetivos de la semana</h3>${wk.length?`<div class="gbar"><i style="--w:${dn/wk.length*100}%"></i></div><p class="mute small" style="margin:6px 0 0">${dn} de ${wk.length} cumplidos${dn===wk.length?' · ¡semana completa! 🏆':' · tocá para verlos'}</p>`:'<p class="mute small" style="margin:0">Todavía no pusiste objetivos para esta semana. Tocá para agregar.</p>'}</div>`}
   const list=S.entries.filter(e=>filter==='todo'||e.type===filter).sort((a,b)=>b.at.localeCompare(a.at));
@@ -690,13 +709,46 @@ const GMAX=5;
 const GSUG={semana:['salir a caminar 3 veces','decir que no una vez','escribirle a alguien querido','registrar el ánimo todas las noches','dormir antes de las 0','hacer algo lindo para mí'],
  mes:['completar el formulario puente antes de cada sesión','retomar una actividad que me gusta','poner un límite que vengo postergando','ordenar un espacio de mi casa']};
 let G={per:'semana',key:null};
+const objSeg=()=>`<div class="seg" role="tablist">${[['semana','📅 Semana'],['mes','🗓️ Mes'],['habitos','🔁 Hábitos']].map(([v,l])=>`<button class="chip ${G.per===v?'on':''}" data-gper="${v}" role="tab" aria-selected="${G.per===v}">${l}</button>`).join('')}</div>`;
+/* ---------- hábitos ---------- */
+const HFREQ=[[7,'Todos los días'],[5,'5 por semana'],[3,'3 por semana'],[2,'2 por semana'],[1,'1 por semana']];
+const freqLabel=f=>f===7?'todos los días':`${f} ${f===1?'vez':'veces'} por semana`;
+const HSUG=['tomar agua','salir a caminar','moverme o hacer ejercicio','meditar 5 minutos','leer un rato','escribir en mi diario','dormir 7 horas','comer a horario'];
+let hFreq=7;
+const habitsActive=()=>S.habits.filter(x=>!x.archived).sort((a,b)=>a.created.localeCompare(b.created));
+function habitPct(x,f,t){
+  const td=today();let end=t>td?td:t;
+  if(end===td&&!x.days.includes(td))end=addDays(td,-1);
+  const start=x.created>f?x.created:f;if(start>end)return null;
+  const days=daysBetween(start,end).length,done=x.days.filter(d=>d>=start&&d<=end).length;
+  const expected=x.freq===7?days:x.freq*days/7,pct=expected?Math.min(100,Math.round(done/expected*100)):0;
+  return {done,days,start,pct,expected:Math.round(expected*10)/10};
+}
+const pctText=(x,r)=>x.freq===7?`${r.done} de ${r.days} días`:`${r.done} ${r.done===1?'vez':'veces'} (meta: ${String(r.expected).replace('.',',')})`;
+function habitsHTML(){
+  const t=today(),last7=[...Array(7)].map((_,i)=>addDays(t,i-6)),hs=habitsActive();
+  let h=`<div class="card">${hs.length?hs.map(x=>{const r=habitPct(x,addDays(t,-6),t);const set=new Set(x.days);
+    return `<div class="hab"><div class="hh"><b>${esc(x.text)}<small>${freqLabel(x.freq)} · ${r?'últimos 7 días: '+pctText(x,r):'recién empezado: marcalo hoy y aparece el %'}</small></b><span class="pct">${r?r.pct+'%':'–'}</span><button class="gx" data-hedit="${x.id}" aria-label="Editar">✏️</button><button class="gx" data-hdel="${x.id}" aria-label="Borrar">✕</button></div>
+    <div class="hdays">${last7.map(d=>`<button class="${set.has(d)?'on':''} ${d===t?'today':''}" data-hday="${x.id}|${d}" aria-pressed="${set.has(d)}" aria-label="${esc(x.text)}, ${fD(d)}" ${d<x.created?'disabled style="opacity:.35"':''}><i>${set.has(d)?'✓':''}</i>${DIAS[pd(d).getDay()]} ${pd(d).getDate()}</button>`).join('')}</div></div>`}).join('')
+    :'<p class="mute small" style="margin:0">Todavía no tenés hábitos. Agregá uno abajo: después lo marcás cada día y en el resumen ves el % que cumpliste.</p>'}</div>`;
+  h+=`<div class="card"><h3>Agregar hábito</h3><div class="addrow"><input type="text" id="hNew" placeholder="Por ejemplo: tomar agua" enterkeyhint="done" maxlength="80"><button class="btn sm pri" data-hadd>Agregar</button></div>
+   <div class="flab" style="margin-top:12px">¿Cada cuánto?</div><div class="chips" style="margin-top:0">${HFREQ.map(([f,l])=>`<button class="chip ${hFreq===f?'on':''}" data-hfreq="${f}">${l}</button>`).join('')}</div>
+   <div class="flab" style="margin-top:8px">Ideas</div><div class="chips" style="margin-top:0">${HSUG.map(x=>`<button class="chip" data-hsug="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+   <p class="mute small" style="margin:6px 0 0">Tip: pocos hábitos y chiquitos funcionan mejor que muchos.</p></div>`;
+  return h;
+}
+function addHabit(text){text=(text||'').trim();if(!text){toast('Escribí el hábito primero ✏️');return}
+  S.habits.push({id:uid(),text,freq:hFreq,created:today(),days:[]});persist();render();toast('Hábito agregado 🔁')}
+function toggleHabitDay(id,d){const x=S.habits.find(y=>y.id===id);if(!x)return;const i=x.days.indexOf(d);
+  if(i>=0)x.days.splice(i,1);else{x.days.push(d);if(d===today())toast('¡Hecho! 🔁')}persist();render()}
 function objHTML(){
+  if(G.per==='habitos')return header('Objetivos','Chiquitos y posibles. Sin culpa si no salen.')+objSeg()+habitsHTML();
   if(!G.key)G.key=curKey(G.per);
   const per=G.per,k=G.key,cur=curKey(per),list=goalsOf(per,k),dn=list.filter(g=>g.done).length,isCur=k===cur,full=per==='semana'&&list.length>=GMAX;
   const old=isCur?S.goals.filter(g=>g.per===per&&g.key<cur&&!g.done&&!g.dropped).sort((a,b)=>a.key.localeCompare(b.key)):[];
   const row=g=>`<div class="goal ${g.done?'done':''}"><button class="ck" data-gtoggle="${g.id}" aria-pressed="${!!g.done}" aria-label="${g.done?'Desmarcar':'Marcar como cumplido'}: ${esc(g.text)}">${g.done?'✓':''}</button><div class="gt">${esc(g.text)}${g.moved?`<small>Viene de ${g.moved===1?'antes':g.moved+' períodos atrás'} ↪</small>`:''}${!isCur&&!g.done&&k<cur?`<div class="gmove"><button class="btn sm" data-gmove="${g.id}">Pasar a ${per==='semana'?'esta semana':'este mes'} →</button></div>`:''}</div><button class="gx" data-gedit="${g.id}" aria-label="Editar">✏️</button><button class="gx" data-gdel="${g.id}" aria-label="Borrar">✕</button></div>`;
   let h=header('Objetivos','Chiquitos y posibles. Sin culpa si no salen.');
-  h+=`<div class="seg" role="tablist">${[['semana','📅 Semana'],['mes','🗓️ Mes']].map(([v,l])=>`<button class="chip ${per===v?'on':''}" data-gper="${v}" role="tab" aria-selected="${per===v}">${l}</button>`).join('')}</div>`;
+  h+=objSeg();
   h+=`<div class="gnav"><button class="icon" data-gnav="-1" aria-label="Anterior">‹</button><b>${keyLabel(per,k)}${isCur?'':''}</b><button class="icon" data-gnav="1" aria-label="Siguiente">›</button></div>`;
   if(!isCur)h+=`<button class="btn ghost full" data-gtoday style="margin-bottom:12px">Volver a ${per==='semana'?'esta semana':'este mes'}</button>`;
   if(old.length)h+=`<div class="banner" style="display:block"><p style="margin:0 0 8px">↪ Te ${old.length===1?'quedó 1 objetivo':'quedaron '+old.length+' objetivos'} de ${per==='semana'?'semanas':'meses'} anteriores. ¿Lo${old.length===1?'':'s'} pasás a ${per==='semana'?'esta semana':'este mes'} o lo${old.length===1?'':'s'} soltás?</p>${old.map(g=>`<div class="goal"><div class="gt">${esc(g.text)}<small>${keyLabel(per,g.key)}</small></div></div><div class="gmove" style="margin:-4px 0 10px"><button class="btn sm pri" data-gmove="${g.id}">Pasar →</button><button class="btn sm ghost" data-gdrop="${g.id}">Soltar</button></div>`).join('')}${old.length>1?`<button class="btn sm pri full" data-gmoveall>Pasar todos →</button>`:''}</div>`;
@@ -797,6 +849,7 @@ function drawReport(){
   if(M.length)h+=`<h3>Ánimo de cada día</h3><table class="stack"><thead><tr><th>Día</th><th>Ánimo</th><th>Ansiedad</th><th>Emociones</th><th>Sueño</th><th>Período</th><th>Contacto</th><th>Logro / nota</th></tr></thead><tbody>${M.map(e=>{const d=e.data;return `<tr><td>${cap(fD(e.at))}</td><td>${d.animo!=null?MOOD_E[d.animo]+' '+d.animo:''}</td><td>${d.ansiedad??''}</td><td>${esc((d.emociones||[]).join(', '))}</td><td>${d.sueno!=null?d.sueno+' h':''}</td><td>${d.periodo==='sí'?'🩸 sí':d.periodo||''}</td><td>${esc(d.social||'')}</td><td>${esc([d.logro,d.nota].filter(Boolean).join(' · '))}</td></tr>`}).join('')}</tbody></table>`;
   const P=S.entries.filter(e=>e.type==='puente'&&e.at.slice(0,10)>=from).sort((a,b)=>a.at.localeCompare(b.at)),pn=pendingNotes();
   if(P.length){h+=`<h3>🌉 Formulario puente</h3>`+P.map(e=>{const d=e.data,f=fieldsOf('puente');return `<div class="item"><p><b>Sesión del ${fD(e.at)}</b></p>${f.filter(x=>x.k!=='fecha'&&d[x.k]).map(x=>`<p><b>${esc(x.label)}</b><br>${esc(d[x.k]).replace(/\n/g,'<br>')}</p>`).join('')}</div>`}).join('')}
+  {const hs=S.habits.map(x=>[x,habitPct(x,from,to)]).filter(([,r])=>r);if(hs.length)h+=`<h3>🔁 Hábitos</h3><div class="bars">${hs.map(([x,r])=>`<div class="bar"><span>${esc(x.text)}</span><i style="width:${Math.max(r.pct,2)}%;--c:#ffb066"></i><small>${r.pct}%</small></div>`).join('')}</div><p class="mute small" style="margin:8px 0 0">${hs.map(([x,r])=>`${esc(x.text)}: ${freqLabel(x.freq)} · ${pctText(x,r)}${r.start>from?` (desde ${fD(r.start)})`:''}`).join(' · ')}</p>`}
   {const gs=goalsInRange(from,to);if(gs.length){const dn=gs.filter(g=>g.done).length;h+=`<h3>🎯 Objetivos</h3><p class="small" style="margin:0 0 8px"><b>${dn} de ${gs.length} cumplidos</b></p><div class="item">${gs.map(g=>`<p>${g.done?'✅':'⬜'} ${esc(g.text)} <span class="mute small">· ${keyLabel(g.per,g.key)}</span></p>`).join('')}</div>`}}
   if(pn.length)h+=`<h3>📝 Notas para la sesión</h3><div class="item">${pn.map(n=>`<p>• ${esc(n.text)} <span class="mute small">(${fD(n.at)})</span></p>`).join('')}</div>`;
   h+=`<p class="foot">Hecho con Mi registro · los datos se guardan solo en mi dispositivo.</p>`;
@@ -819,6 +872,7 @@ function reportText(){
   C.forEach(e=>{const d=e.data,p=(l,v)=>v&&L.push(`  ${l}: ${v}`);L.push(`• ${fNumT(e.at)} · ${(d.que||[]).join(', ')||'–'}${d.conquien?.length?' · con '+d.conquien.join(', '):''}`);p('Situación',d.situacion);p('Mi deseo',d.deseo);p('Lo que hice',d.hice);p('Por qué',(d.porque||[]).join(', '));p('Era',tipoTxt(d.tipo));p('Emoción antes→después',fmtEmo(d.emociones,true));p('La próxima vez',d.proxima)});
   const P=S.entries.filter(e=>e.type==='puente'&&e.at.slice(0,10)>=from).sort((a,b)=>a.at.localeCompare(b.at)),pn=pendingNotes();
   if(P.length){L.push('','— FORMULARIO PUENTE —');P.forEach(e=>{L.push(`• Sesión del ${fNum(e.at)}`);fieldsOf('puente').filter(x=>x.k!=='fecha'&&e.data[x.k]).forEach(x=>L.push(`  ${x.label}:`,...e.data[x.k].split('\n').map(l=>'    '+l)))})}
+  {const hs=S.habits.map(x=>[x,habitPct(x,from,to)]).filter(([,r])=>r);if(hs.length){L.push('','— HÁBITOS (% DE CUMPLIMIENTO) —');hs.forEach(([x,r])=>L.push(`• ${x.text}: ${r.pct}% · ${freqLabel(x.freq)} · ${pctText(x,r)}${r.start>from?` (desde ${fNum(r.start)})`:''}`))}}
   {const gs=goalsInRange(from,to);if(gs.length){L.push('',`— OBJETIVOS (${gs.filter(g=>g.done).length} de ${gs.length} cumplidos) —`);gs.forEach(g=>L.push(`${g.done?'[x]':'[ ]'} ${g.text} · ${keyLabel(g.per,g.key)}`))}}
   if(pn.length){L.push('','— NOTAS PARA LA SESIÓN —');pn.forEach(n=>L.push('• '+n.text))}
   return L.join('\n');
@@ -839,7 +893,7 @@ function masHTML(){
    <div class="row"><button class="btn pri" data-backup>⬇️ Descargar backup</button>${navigator.canShare?'<button class="btn" data-sharebackup>📤 Enviar backup</button>':''}<button class="btn" data-import>⬆️ Importar backup</button></div>
    <p class="mute small">${S.entries.length} registros${s.lastBackup?` · último backup: ${fD(s.lastBackup)}`:' · todavía sin backup'}</p>
    <div class="flab" style="margin-top:14px">Exportar en CSV (Excel / Sheets)</div>
-   <div class="row"><button class="btn sm" data-csv="algo">⚡ Pasó algo</button><button class="btn sm" data-csv="calle">🤐 Me callé</button><button class="btn sm" data-csv="animo">🌙 Ánimo</button><button class="btn sm" data-csv="puente">🌉 Puente</button><button class="btn sm" data-csv="obj">🎯 Objetivos</button></div></div>
+   <div class="row"><button class="btn sm" data-csv="algo">⚡ Pasó algo</button><button class="btn sm" data-csv="calle">🤐 Me callé</button><button class="btn sm" data-csv="animo">🌙 Ánimo</button><button class="btn sm" data-csv="puente">🌉 Puente</button><button class="btn sm" data-csv="obj">🎯 Objetivos</button><button class="btn sm" data-csv="hab">🔁 Hábitos</button></div></div>
   <div class="card"><h3>🗓️ Mis sesiones</h3><p class="mute small" style="margin-top:0">El resumen para terapia arranca por defecto desde la última sesión.</p>
    <div class="row"><input type="date" id="sesDate" value="${today()}" style="flex:1 1 160px"><button class="btn sm pri" data-addses>Agregar</button></div>
    <ul class="list">${[...s.sessions].sort().reverse().slice(0,8).map(d=>`<li><span>${cap(fD(d))}</span><button class="x" data-delses="${d}" aria-label="Borrar sesión">✕</button></li>`).join('')||'<li class="mute">Todavía no marcaste sesiones.</li>'}</ul></div>
@@ -857,12 +911,13 @@ function masHTML(){
 function download(name,text,mime){
   const url=URL.createObjectURL(new Blob([text],{type:mime}));const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
 }
-const backupJSON=()=>JSON.stringify({app:'mi-registro',v:1,exported:new Date().toISOString(),entries:S.entries,notes:S.notes,goals:S.goals,settings:S.settings},null,1);
+const backupJSON=()=>JSON.stringify({app:'mi-registro',v:1,exported:new Date().toISOString(),entries:S.entries,notes:S.notes,goals:S.goals,habits:S.habits,settings:S.settings},null,1);
 const backupName=()=>`mi-registro-backup-${today()}.json`;
 function markBackup(){S.settings.lastBackup=today();persist();render()}
 const csvCell=v=>{v=String(v??'');return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 function csvFor(type){
   const es=S.entries.filter(e=>e.type===type).sort((a,b)=>a.at.localeCompare(b.at));let rows;
+  if(type==='hab'){const t=today(),r30=addDays(t,-29);rows=[['Hábito','Frecuencia','Desde','Veces realizado','% de cumplimiento (desde que empezó)','% últimos 30 días','Días realizados'],...S.habits.map(x=>{const a=habitPct(x,x.created,t),b=habitPct(x,r30,t);return [x.text,freqLabel(x.freq),fNum(x.created),a?a.done:0,a?a.pct+'%':'',b?b.pct+'%':'',[...x.days].sort().map(fNum).join(', ')]})]}else
   if(type==='obj')rows=[['Tipo','Período','Objetivo','Cumplido','Cuándo','Estado'],...[...S.goals].sort((a,b)=>a.per.localeCompare(b.per)||a.key.localeCompare(b.key)).map(g=>[g.per==='semana'?'Semanal':'Mensual',keyLabel(g.per,g.key),g.text,g.done?'sí':'no',g.doneAt?fNumT(g.doneAt):'',g.dropped?'soltado':g.moved?'pasado '+g.moved+' vez/veces':''])];else
   if(type==='algo')rows=[['Fecha y hora','Situación','Emoción(es) e intensidad','Pensamientos','Grado de creencia (0-10)','Qué hice después','Pensamiento alternativo'],...es.map(e=>{const d=e.data;return [fNumT(e.at),d.situacion,fmtEmo(d.emociones),d.pensamientos,d.creencia,d.despues,d.alternativo]})];
   else if(type==='calle')rows=[['Fecha y hora','Qué pasó','Con quién','Situación','Mi deseo','Qué hice','Por qué','Deseo / responsabilidad / obligación','Emoción antes→después','La próxima vez'],...es.map(e=>{const d=e.data;return [fNumT(e.at),(d.que||[]).join(', '),(d.conquien||[]).join(', '),d.situacion,d.deseo,d.hice,(d.porque||[]).join(', '),tipoTxt(d.tipo),fmtEmo(d.emociones,true),d.proxima]})];
@@ -878,6 +933,7 @@ async function importBackup(file){
   if(!go)return;
   const map=new Map(S.entries.map(e=>[e.id,e]));let nu=0;ok.forEach(e=>{if(!map.has(e.id))nu++;map.set(e.id,e)});S.entries=[...map.values()];
   const s=obj.settings||{};
+  if(Array.isArray(obj.habits)){const hm=new Map(S.habits.map(x=>[x.id,x]));obj.habits.filter(x=>x&&x.id&&typeof x.text==='string'&&Array.isArray(x.days)&&typeof x.created==='string').forEach(x=>{const cur=hm.get(x.id);hm.set(x.id,cur?{...x,days:[...new Set([...cur.days,...x.days])]}:x)});S.habits=[...hm.values()]}
   if(Array.isArray(obj.goals)){const gm=new Map(S.goals.map(g=>[g.id,g]));obj.goals.filter(g=>g&&g.id&&typeof g.text==='string'&&(g.per==='semana'||g.per==='mes')&&typeof g.key==='string').forEach(g=>gm.set(g.id,g));S.goals=[...gm.values()]}
   if(Array.isArray(obj.notes)){const nm=new Map(S.notes.map(n=>[n.id,n]));obj.notes.filter(n=>n&&n.id&&typeof n.text==='string'&&typeof n.at==='string').forEach(n=>nm.set(n.id,n));S.notes=[...nm.values()]}
   S.settings.sessions=[...new Set([...S.settings.sessions,...(Array.isArray(s.sessions)?s.sessions:[])])];
@@ -943,6 +999,12 @@ app.addEventListener('click',async e=>{
   else if(c('[data-share]')){try{await navigator.share({title:'Resumen para terapia',text:reportText()})}catch(err){}}
   else if(c('[data-note]'))openNote();
   else if(b=c('[data-gper]')){G={per:b.dataset.gper,key:null};render()}
+  else if(b=c('[data-hday]')){const [id,d]=b.dataset.hday.split('|');toggleHabitDay(id,d)}
+  else if(c('[data-hadd]'))addHabit($('#hNew').value);
+  else if(b=c('[data-hfreq]')){hFreq=+b.dataset.hfreq;const v=$('#hNew').value;render();$('#hNew').value=v}
+  else if(b=c('[data-hsug]')){const i=$('#hNew');if(i){i.value=b.dataset.hsug;i.focus()}}
+  else if(b=c('[data-hedit]')){const x=S.habits.find(y=>y.id===b.dataset.hedit);if(x){const v=await askText('Editar hábito',x.text);if(v!=null&&v.trim()){x.text=v.trim();persist();render()}}}
+  else if(b=c('[data-hdel]')){if(await ask('¿Borrar este hábito?','Se borra también todo lo que marcaste. Si solo querés dejarlo de lado, podés quedártelo y no marcarlo.',[{label:'Cancelar',value:false,cls:'ghost'},{label:'Borrar',value:true,cls:'warn'}])){S.habits=S.habits.filter(x=>x.id!==b.dataset.hdel);persist();render()}}
   else if(b=c('[data-gnav]')){G.key=shiftKey(G.per,G.key,+b.dataset.gnav);render()}
   else if(c('[data-gtoday]')){G.key=null;render()}
   else if(c('[data-gadd]'))addGoal($('#gNew').value);
@@ -978,6 +1040,7 @@ app.addEventListener('click',async e=>{
  app.addEventListener('click',e=>{if(e.target.closest('[data-simba]')){if(!swiped)simbaNext(1);swiped=false}},true);}
 app.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-simba]')){e.preventDefault();simbaNext(1);return}
   if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.matches('[data-simba]')){e.preventDefault();simbaNext(e.key==='ArrowRight'?1:-1);return}if(e.key==='Enter'&&e.target.id==='gNew'){e.preventDefault();addGoal(e.target.value);return}
+  if(e.key==='Enter'&&e.target.id==='hNew'){e.preventDefault();addHabit(e.target.value);return}
   if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-goto]')){e.preventDefault();tab=e.target.dataset.goto;render();return}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-open]')){e.preventDefault();openDetail(e.target.dataset.open)}});
 app.addEventListener('change',e=>{const t=e.target;
   if(t.id==='rFrom'||t.id==='rTo'){R={...R,[t.id==='rFrom'?'from':'to']:t.value||today(),preset:''};app.querySelectorAll('[data-preset]').forEach(b=>b.classList.remove('on'));drawReport()}
